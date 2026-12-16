@@ -340,18 +340,17 @@ def stmt():
     if lookahead == "F3":
         address = locctr
         if pass1or2 == 2:
-            inst = symtable[tokenval].att << 16  # opcode in the first byte
+            inst = symtable[tokenval].att << 16
+        locctr += 3              # moved BEFORE match
         match("F3")
-        # FIX: add 3 BEFORE matching the last token of the line, otherwise the
-        # label on the next line (read by this match) gets an address 3 too low
-        locctr += 3
-        if pass1or2 == 2 and lookahead == "ID":
-            if symtable[tokenval].att == -1:  # used but never defined as a label
-                error("undefined symbol " + symtable[tokenval].string)
-            else:
-                inst += symtable[tokenval].att  # operand address in the last 2 bytes
-        match("ID")
-        index()  # adds 0x8000 if ",X"
+        if not startLine:        # still on the same line = there is an operand
+            if pass1or2 == 2 and lookahead == "ID":
+                if symtable[tokenval].att == -1:
+                    error("undefined symbol " + symtable[tokenval].string)
+                else:
+                    inst += symtable[tokenval].att
+            match("ID")
+            index()
         if pass1or2 == 2:
             emit("{:06X}".format(inst), address)
 
@@ -400,7 +399,7 @@ def main():
     global filecontent, locctr, pass1or2, bufferindex, lineno
     init()
     w = file.read()
-    filecontent = re.split("([\W])", w)
+    filecontent = re.split("([\\W])", w)
     i = 0
     while True:
         while (
