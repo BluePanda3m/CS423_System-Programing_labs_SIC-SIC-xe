@@ -535,7 +535,7 @@ def main():
     global filecontent, locctr, pass1or2, bufferindex, lineno
     init()
     w = file.read()
-    filecontent = re.split("([\W])", w)
+    filecontent = re.split("([\\W])", w)
     i = 0
     while True:
         while (
